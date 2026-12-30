@@ -31,7 +31,7 @@ Upload `store/downly-store.zip` (make it with `python3 store/build.py`). Copy th
 
 **Category:** Tools. **Language:** English.
 
-**Images:** `store/screenshot-1.png`, `store/screenshot-2.png` (1280×800), `store/promo.png` (440×280). The icon is in the package.
+**Images:** `store/screenshot-1.png`, `store/screenshot-2.png`, `docs/photos.png` (1280×800), `store/promo.png` (440×280). The icon is in the package.
 
 **Homepage:** https://downly-eqvx.onrender.com/
 **Support:** https://downly-eqvx.onrender.com/contact
