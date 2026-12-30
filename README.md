@@ -62,7 +62,7 @@ The toolbar button and `Alt+Shift+D` send the current page, for sites where the 
 - If Downly runs on your computer, the extension uses that copy for every site. On a Mac, double-click `start.command` to start it. Otherwise it uses the live site.
 - YouTube works only with the copy on your computer, because YouTube blocks the live server.
 - On Google Photos, open a photo or video first. The icon starts Google's own download, so private items work.
-- The Chrome Web Store [rejects extensions](https://developer.chrome.com/docs/webstore/troubleshooting) that help to download YouTube videos. Remove YouTube before you submit it there.
+- The Chrome Web Store [rejects extensions](https://developer.chrome.com/docs/webstore/troubleshooting) that help to download YouTube videos. `python3 store/build.py` makes a version without YouTube for the store. The texts for the form are in `store/listing.md`.
 - For your own server, change the address in `extension/background.js` and `extension/manifest.json`.
 
 ## Put it online for free
