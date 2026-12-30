@@ -47,6 +47,21 @@ uv run uvicorn app:app --port 8000
 
 Open http://localhost:8000. Run the tests with `uv run pytest`.
 
+## Chrome extension
+
+Point at a video on any website and click the small Downly icon. The video's link opens in Downly, and the best quality that the server accepts downloads by itself.
+
+![The Downly icon on a web video](docs/extension.png)
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and choose the `extension` folder.
+
+The toolbar button and `Alt+Shift+D` send the current page, for sites where the icon does not appear.
+
+- It reads no pages in the background and sends nothing until you click. A click sends only the link.
+- YouTube is left out, because the Chrome Web Store [rejects extensions](https://developer.chrome.com/docs/webstore/troubleshooting) that help to download YouTube videos.
+- For your own server, change the address in `extension/background.js` and `extension/manifest.json`.
+
 ## Put it online for free
 
 | Host | Free plan | Good for |
@@ -107,6 +122,7 @@ Messages arrive with the sender's address, so you can answer with Reply. Your ad
 - `app.py`: pages, limits and download jobs (FastAPI)
 - `worker.py`: all outbound fetching, in a separate process per request (yt-dlp, ffmpeg, Pillow)
 - `content.py`: page text
+- `extension/`: the Chrome extension
 - `templates/`, `static/`: the site, without a JavaScript framework
 
 Links to private network addresses are refused, also after a redirect. Files are deleted after 20 minutes.
@@ -115,10 +131,6 @@ Links to private network addresses are refused, also after a redirect. Files are
 
 - YouTube blocks many cloud servers, so a hosted copy may fail where a home computer works.
 - Posts that need a login, copy-protected videos, playlists and running live streams are not supported.
-
-## Planned
-
-- Chrome extension that opens the current page in Downly
 
 ## Legal
 

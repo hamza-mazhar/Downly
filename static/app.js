@@ -92,6 +92,7 @@ const form = $("#finder");
 const box = $("#result");
 const problem = $("#find-error");
 let search = 0;
+let startNow = false;
 
 form?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -100,6 +101,8 @@ form?.addEventListener("submit", async (event) => {
   problem.hidden = true;
   if (!input.value.trim()) return fail("Paste a link first.");
   const mine = ++search;
+  const download = startNow;
+  startNow = false;
   button.disabled = true;
   button.textContent = "Searching";
   if ($("#demo")) $("#demo").hidden = true;
@@ -107,7 +110,11 @@ form?.addEventListener("submit", async (event) => {
   box.replaceChildren(el("div", { class: "notice", "aria-busy": "true" }, el("span", { class: "spinner" }), "Looking for files. This can take up to a minute."));
   try {
     const found = await api("/api/probe", { url: input.value });
-    if (mine === search) show(found);
+    if (mine === search) {
+      show(found);
+      // With several photos the visitor still has to choose.
+      if (download && (found.video || found.images.length === 1)) $(".tab-body:not([hidden]) .download .primary, .images .download .primary", box).click();
+    }
   } catch (error) {
     box.hidden = true;
     fail(error.message);
@@ -141,20 +148,21 @@ function show(found) {
 
 // --- video ----------------------------------------------------------------------------------
 
-function options(name, legend, items) {
+function options(name, legend, items, chosen = 0) {
   return el("fieldset", {}, el("legend", {}, legend), el("div", { class: "options" }, items.map((item, i) =>
     el("label", { class: "option" },
-      el("input", { type: "radio", name, value: item.value, checked: i === 0 }),
+      el("input", { type: "radio", name, value: item.value, checked: i === chosen }),
       el("span", {}, el("b", {}, item.label), item.tag && el("i", {}, item.tag), item.detail && el("small", {}, item.detail)),
       el("span", { class: "size" }, item.size || "")))));
 }
 const picked = (root, name) => $(`input[name="${name}"]:checked`, root)?.value;
 
-function qualityOptions(name, video) {
+/** The best quality that this server accepts is selected first. */
+function qualityOptions(name, video, sizes = true) {
   return options(name, "Quality", video.qualities.map((q, i) => ({
     value: q.id, label: q.label, tag: i === 0 && video.qualities.length > 1 && "Best",
-    detail: q.width ? `${q.width} × ${q.height}` : null, size: q.bytes ? `about ${mb(q.bytes)}` : "",
-  })));
+    detail: q.width ? `${q.width} × ${q.height}` : null, size: q.bytes && sizes ? `about ${mb(q.bytes)}` : "",
+  })), Math.max(0, video.qualities.findIndex((q) => !q.bytes || q.bytes <= form.dataset.maxMb * 1024 * 1024)));
 }
 
 function videoPanel(url, video) {
@@ -178,7 +186,7 @@ function videoPanel(url, video) {
         el("label", { class: "field" }, "Start", el("input", { name: "start", value: "0:00", inputmode: "text", autocomplete: "off" })),
         el("label", { class: "field" }, "End", el("input", { name: "end", value: clock(video.duration), inputmode: "text", autocomplete: "off" }))),
       el("p", { class: "hint" }, "Write times like 1:30. The clip may start a few seconds early."),
-      qualityOptions("trim-quality", { ...video, qualities: video.qualities.map((q) => ({ ...q, bytes: null })) })],
+      qualityOptions("trim-quality", video, false)],
       (root) => {
         const start = readClock($('[name="start"]', root).value), end = readClock($('[name="end"]', root).value);
         if (start == null || end == null) throw new Error("Write the times like 1:30.");
@@ -332,4 +340,15 @@ function downloader(url, request, label) {
 
   idle();
   return root;
+}
+
+// --- link from the browser extension --------------------------------------------------------
+
+// The link comes after "#", so it is not part of the page request and does not reach access logs.
+const sent = new URLSearchParams(location.hash.slice(1)).get("download");
+if (form && sent) {
+  history.replaceState(null, "", location.pathname);  // a reload must not download again
+  form.elements.url.value = sent;
+  startNow = true;
+  form.requestSubmit();
 }
