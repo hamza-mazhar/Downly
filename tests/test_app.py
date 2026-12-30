@@ -164,3 +164,7 @@ def test_feedback_failure_is_reported_without_the_address(client, monkeypatch):
 def test_owner_address_is_never_on_a_page(client, monkeypatch):
     monkeypatch.setattr(site, "FEEDBACK_TO", "owner@example.com")
     assert all("@" not in re.sub(r"<script.*?</script>", "", client.get(path).text, flags=re.S) for path in PATHS)
+
+
+def test_google_can_verify_the_site(client):
+    assert client.get(f"/{site.GOOGLE_FILE}").text == f"google-site-verification: {site.GOOGLE_FILE}"

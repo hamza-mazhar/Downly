@@ -352,6 +352,15 @@ async def robots():
     return f"User-agent: *\nDisallow: /api/\nDisallow: /files/\n\nSitemap: {BASE_URL}/sitemap.xml\n"
 
 
+# Proves to Google Search Console who owns the site. Keep it, or the site loses its verification.
+GOOGLE_FILE = "googlebb71424ab3fe1402.html"
+
+
+@app.get(f"/{GOOGLE_FILE}", response_class=HTMLResponse)
+async def google_verification():
+    return f"google-site-verification: {GOOGLE_FILE}"
+
+
 @app.get("/sitemap.xml")
 async def sitemap():
     paths = ["/"] + [f"/{slug}" for slug in (*TOOLS, *LEGAL)]
