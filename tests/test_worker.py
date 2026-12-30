@@ -141,6 +141,7 @@ def test_file_names_are_safe(name):
 def test_errors_are_translated():
     assert "login" in worker.friendly(Exception("ERROR: You need to log in to access this content"))
     assert "blocking" in worker.friendly(Exception("Sign in to confirm you're not a bot"))
+    assert "blocking" in worker.friendly(Exception("ERROR: [youtube] x: Failed to extract any player response; please report"))
     assert "/Users" not in worker.friendly(Exception("Traceback /Users/me/secret"))
 
 

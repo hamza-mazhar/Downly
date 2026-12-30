@@ -248,7 +248,7 @@ def pick_images(groups, referer, previews={}):
 # --- video ---------------------------------------------------------------------------------
 
 FRIENDLY = [
-    (r"not a bot|HTTP Error 429|rate.?limit", "The source site is blocking our server right now. Please try again later."),
+    (r"not a bot|HTTP Error 429|rate.?limit|any player response", "The source site is blocking our server, so this link does not work here right now."),
     (r"\bDRM\b", "This video is copy-protected, so it cannot be downloaded."),
     (r"private|members.only|join this channel", "This post is private. We can only open public links."),
     (r"log.?in|sign in|cookies|authentication|registered users", "This post needs a login. We can only open public links."),
