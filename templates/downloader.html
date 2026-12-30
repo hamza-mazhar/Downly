@@ -1,0 +1,10 @@
+{% from "icons.html" import icon %}
+<form id="finder" class="finder" data-tab="{{ tab }}" novalidate>
+  <label class="hidden-label" for="url">Video, photo or page link</label>
+  <div class="finder-field">{{ icon("link") }}<input id="url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2048" required placeholder="Paste a video, photo or page link" aria-describedby="find-error"></div>
+  <button class="primary" type="submit">Find files</button>
+</form>
+<p id="find-error" class="error" role="alert" hidden></p>
+<p class="rights">Only save content you own, have permission to use, or may legally keep. See our <a href="/terms">terms</a>.</p>
+<noscript><p class="error">This tool needs JavaScript. Please turn it on and reload the page.</p></noscript>
+<div id="result" class="result" aria-live="polite" tabindex="-1" hidden></div>

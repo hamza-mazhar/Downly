@@ -1,0 +1,2 @@
+# Links blocked after a copyright claim. One entry per line.
+# A link is refused when it contains the entry. Changes apply at once, without a restart.

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon %}
+{% block title %}Video and image downloader in full quality, up to 4K | {{ site }}{% endblock %}
+{% block description %}Paste one link to save a public video, photo or a whole page of images in the largest size the source has. No sign-up and no pop-ups.{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ [{"@context": "https://schema.org", "@type": "WebSite", "name": site, "url": base_url ~ "/"}, {"@context": "https://schema.org", "@type": "WebApplication", "name": site, "url": base_url ~ "/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}] | tojson }}</script>
+{% endblock %}
+{% block main %}
+<section class="hero">
+  <div class="wrap">
+    <h1>Download videos and photos in full quality</h1>
+    <p class="lead">Paste one link and get the largest file the source has. No sign-up, no pop-ups.</p>
+    {% with tab = "video" %}{% include "downloader.html" %}{% endwith %}
+    <figure class="demo" id="demo">
+      <div class="panel" inert>
+        <div class="panel-media">
+          <div class="player"><img src="/static/img/ridge.webp" width="1280" height="800" alt="Layered mountain ridges at sunset" fetchpriority="high"><span class="badge">5:00</span></div>
+          <p class="media-title">Ridgeline at last light</p><p class="muted">Sample channel</p>
+        </div>
+        <div class="panel-side">
+          <div class="tabs">{% for name, label in [("film","Video"),("note","Audio"),("cover","Cover"),("text","Captions"),("cut","Trim")] %}<span class="tab"{% if loop.first %} aria-selected="true"{% endif %}>{{ icon(name, 19) }}{{ label }}</span>{% endfor %}</div>
+          <p class="group-title">Quality</p>
+          <div class="options">{% for label, px, size in [("4K","3840 × 2160","620 MB"),("1440p","2560 × 1440","310 MB"),("1080p","1920 × 1080","130 MB"),("720p","1280 × 720","38 MB")] %}<div class="option{% if loop.first %} chosen{% endif %}"><span class="dot"></span><span><b>{{ label }}</b>{% if loop.first %}<i>Best</i>{% endif %}<small>{{ px }}</small></span><span class="size">{{ size }}</span></div>{% endfor %}</div>
+          <span class="primary wide">{{ icon("down", 18) }}Download video</span>
+        </div>
+      </div>
+      <figcaption>Example result</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>One link, every format</h2>
+    <div class="cards">
+      <a class="card card-wide" href="/image-downloader"><h3>{{ icon("img") }}Image downloader</h3><p>Finds the photos on a page, largest version first. Pick several and save one ZIP.</p>
+        <div class="mosaic">{% for name, size in [("sea","4000 × 2500"),("dune","3000 × 2000"),("forest","2400 × 1600"),("aurora","3840 × 2160")] %}<span><img src="/static/img/{{ name }}.webp" width="760" height="475" alt="" loading="lazy"><span class="badge">{{ size }}</span></span>{% endfor %}</div></a>
+      <a class="card card-mid" href="/thumbnail-downloader"><h3>{{ icon("cover") }}Thumbnail downloader</h3><p>The cover image of a public video.</p>
+        <div class="one-photo"><img src="/static/img/dawn.webp" width="760" height="475" alt="" loading="lazy"><span class="badge">1280 × 720</span></div></a>
+      <a class="card" href="/video-to-mp3"><h3>{{ icon("note") }}Video to MP3</h3><p>Audio only, up to 320 kbps.</p>
+        <svg class="wave" aria-hidden="true" viewBox="0 0 280 64" preserveAspectRatio="none">{% for h in [14,26,40,22,52,34,60,44,28,56,38,20,46,64,36,24,50,30,58,42,18,36,54,26,44,32,20,12] %}<rect{% if loop.index < 12 %} class="played"{% endif %} x="{{ loop.index0 * 10 }}" y="{{ (64 - h) / 2 }}" width="6" height="{{ h }}" rx="3"/>{% endfor %}</svg></a>
+      <a class="card" href="/video-trimmer"><h3>{{ icon("cut") }}Video trimmer</h3><p>Save only the part you need.</p>
+        <div class="strip"><img src="/static/img/ridge.webp" width="1280" height="800" alt="" loading="lazy"><span></span></div></a>
+      <a class="card" href="/caption-downloader"><h3>{{ icon("text") }}Caption downloader</h3><p>SRT, VTT or plain text.</p>
+        <div class="lines"><span><small>00:12</small>The light changes fast up here.</span><span><small>00:15</small>So we wait for the last minute.</span></div></a>
+    </div>
+  </div>
+</section>
+<section class="plain"><div class="wrap"><h2>How to download</h2>{% include "steps.html" %}</div></section>
+<section class="plain follow"><div class="wrap split"><h2>Questions and answers</h2>{% include "faq.html" %}</div></section>
+{% endblock %}

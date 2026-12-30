@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      BASE_URL: https://${DOMAIN:?Set DOMAIN in .env}
+      FEEDBACK_TO: ${FEEDBACK_TO:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAX_FILE_MB: ${MAX_FILE_MB:-2000}
+      MAX_VIDEO_MINUTES: ${MAX_VIDEO_MINUTES:-180}
+      MAX_JOBS: ${MAX_JOBS:-3}
+      # Safe because only Caddy can reach this container. Needed to see each visitor's real address.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - ./blocklist.txt:/app/blocklist.txt:ro
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+volumes:
+  caddy:

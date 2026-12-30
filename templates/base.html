@@ -1,0 +1,56 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}{% endblock %}</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+{% if path %}
+<link rel="canonical" href="{{ base_url }}{{ path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site }}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:url" content="{{ base_url }}{{ path }}">
+<meta property="og:image" content="{{ base_url }}/static/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ site }}: paste a link to save a video or photo">
+<meta name="twitter:card" content="summary_large_image">
+{% else %}
+<meta name="robots" content="noindex">
+{% endif %}
+<meta name="theme-color" content="#2f54eb">
+<link rel="apple-touch-icon" href="/static/img/touch.png">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v={{ version }}">
+<script src="/static/theme.js?v={{ version }}"></script>
+<script src="/static/app.js?v={{ version }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="/"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><rect class="logo-bg" width="28" height="28" rx="8"/><path class="logo-mark" d="M14 7v9M10 12.500l4 4 4-4M9 21h10"/></svg>{{ site }}</a>
+    <button class="ghost menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">{{ icon("menu") }}</button>
+    <nav id="menu" aria-label="Main">
+      {% for slug, t in tools.items() %}<a href="/{{ slug }}"{% if path == "/" ~ slug %} aria-current="page"{% endif %}>{{ t.nav }}</a>{% endfor %}
+    </nav>
+    <button class="ghost theme-button" type="button" aria-label="Switch between light and dark mode"><span class="when-light">{{ icon("moon") }}</span><span class="when-dark">{{ icon("sun") }}</span></button>
+  </div>
+</header>
+<main id="main">{% block main %}{% endblock %}</main>
+<footer>
+  <div class="wrap">
+    <div class="foot-cols">
+      <div class="foot-brand"><strong>{{ site }}</strong><p>Save videos and photos in the best quality the source has.</p></div>
+      <nav aria-label="Tools"><h2>Tools</h2>{% for slug, t in tools.items() %}<a href="/{{ slug }}">{{ t.name }}</a>{% endfor %}</nav>
+      <nav aria-label="About"><h2>About</h2><a href="/copyright">Copyright claims</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

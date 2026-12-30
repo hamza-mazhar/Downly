@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} | {{ site }}{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block main %}
+<article class="wrap legal prose">
+  <h1>{{ page.title }}</h1>
+  {% for heading, paragraphs in page.sections %}<h2>{{ heading }}</h2>{% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}{% endfor %}
+  {% if page.form %}
+  <form id="feedback" class="feedback" novalidate>
+    <label for="fb-email">Your email, so we can answer</label>
+    <input id="fb-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="fb-status">
+    <label for="fb-message">Message</label>
+    <textarea id="fb-message" name="message" rows="6" required maxlength="5000" aria-describedby="fb-status"></textarea>
+    <div hidden><label for="fb-website">Leave this empty</label><input id="fb-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <button class="primary" type="submit">Send feedback</button>
+    <p id="fb-status" role="status"></p>
+  </form>
+  {% endif %}
+  {% if page.contact %}<h2>Contact</h2><p>Write to us with the <a href="/contact">contact form</a>.</p>{% endif %}
+</article>
+{% endblock %}

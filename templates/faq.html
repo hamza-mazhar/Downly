@@ -1,0 +1,4 @@
+{% from "icons.html" import icon %}
+<div class="faq">
+{% for question, answer in faq %}<details{% if loop.first %} open{% endif %}><summary>{{ question }}<span class="turn">{{ icon("plus") }}</span></summary><p>{{ answer }}</p></details>
+{% endfor %}</div>

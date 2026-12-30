@@ -1,0 +1,16 @@
+# Free try-out on Render: small files only, and the site sleeps after 15 minutes without visitors.
+services:
+  - type: web
+    name: downly
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    envVars:
+      - { key: PORT, value: "8000" }
+      # shortcut: visitors can fake their address here and avoid the per-visitor limit. MAX_JOBS still holds.
+      - { key: FORWARDED_ALLOW_IPS, value: "*" }
+      - { key: MAX_FILE_MB, value: "200" }
+      - { key: MAX_JOBS, value: "1" }
+      - { key: FEEDBACK_TO, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
