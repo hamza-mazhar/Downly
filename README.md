@@ -59,7 +59,10 @@ Point at a video on any website and click the small Downly icon. The video's lin
 The toolbar button and `Alt+Shift+D` send the current page, for sites where the icon does not appear.
 
 - It reads no pages in the background and sends nothing until you click. A click sends only the link.
-- YouTube is left out, because the Chrome Web Store [rejects extensions](https://developer.chrome.com/docs/webstore/troubleshooting) that help to download YouTube videos.
+- If Downly runs on your computer, the extension uses that copy for every site. On a Mac, double-click `start.command` to start it. Otherwise it uses the live site.
+- YouTube works only with the copy on your computer, because YouTube blocks the live server.
+- On Google Photos, open a photo or video first. The icon starts Google's own download, so private items work.
+- The Chrome Web Store [rejects extensions](https://developer.chrome.com/docs/webstore/troubleshooting) that help to download YouTube videos. Remove YouTube before you submit it there.
 - For your own server, change the address in `extension/background.js` and `extension/manifest.json`.
 
 ## Put it online for free

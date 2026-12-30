@@ -132,6 +132,11 @@ def test_unsupported_videos_are_explained(info, words):
         worker.single_video(info)
 
 
+def test_playlist_files_are_not_offered_as_videos():
+    video, stream = {"ext": "webm", "protocol": "https"}, {"ext": "mp4", "protocol": "m3u8_native"}
+    assert worker.single_video({"formats": [video, {"ext": "mpd", "protocol": "https"}, {"ext": "m3u8", "protocol": "m3u8"}, stream]})["formats"] == [video, stream]
+
+
 @pytest.mark.parametrize("name", ["../../etc/passwd", "a/b\\c", "  ..  ", "x" * 500, 'q"<>|:*?', "\n\r"])
 def test_file_names_are_safe(name):
     safe = worker.safe_name(name)

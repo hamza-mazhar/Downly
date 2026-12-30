@@ -1,15 +1,25 @@
 const SITE = "https://downly-eqvx.onrender.com/";
-// The Chrome Web Store does not accept extensions that help to download YouTube videos.
-const EXCLUDED = /(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/;
+// A copy of Downly on this computer is used first. It has no small size limit, and YouTube does not block it.
+const LOCAL = "http://127.0.0.1:8000/";
 
-function open(link, tab) {
-  let ok = false;
+async function site() {
   try {
-    const { protocol, hostname, origin } = new URL(link);
-    ok = /^https?:$/.test(protocol) && !EXCLUDED.test(hostname) && origin !== new URL(SITE).origin;
+    const page = await fetch(LOCAL, { signal: AbortSignal.timeout(1500) });
+    // Another program can use the same port.
+    if ((await page.text()).includes('content="Downly"')) return LOCAL;
   } catch {}
-  chrome.tabs.create({ url: ok ? `${SITE}#download=${encodeURIComponent(link)}` : SITE, index: tab.index + 1 });
+  return SITE;
 }
 
-chrome.action.onClicked.addListener((tab) => open(tab.url, tab));
+async function open(link, tab) {
+  const base = await site();
+  const ok = /^https?:/.test(link) && ![SITE, LOCAL].some((own) => link.startsWith(own));
+  chrome.tabs.create({ url: ok ? `${base}#download=${encodeURIComponent(link)}` : base, index: tab.index + 1 });
+}
+
+chrome.action.onClicked.addListener((tab) => {
+  if (!tab.url?.startsWith("https://photos.google.com/")) return open(tab.url ?? "", tab);
+  // No answer means the page was open before the extension was installed or updated.
+  chrome.tabs.sendMessage(tab.id, "save", { frameId: 0 }).catch(() => chrome.tabs.reload(tab.id));
+});
 chrome.runtime.onMessage.addListener((message, sender) => { open(message.link, sender.tab); });

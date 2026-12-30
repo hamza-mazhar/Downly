@@ -129,7 +129,7 @@ LEGAL = {
                                  "Your IP address, held in memory for about an hour to limit how many downloads one visitor can start. Our hosting provider may also keep access logs."]),
             ("What we store", ["Finished files, for up to 20 minutes. We have no accounts and no tracking cookies.",
                                "Your light or dark choice is saved in your own browser."]),
-            ("Browser extension", ["The Downly extension sends nothing until you click its icon. A click opens this website with the link of that page or video. It does not collect your browsing history."]),
+            ("Browser extension", ["The Downly extension sends nothing until you click its icon. A click opens this website with the link of that page or video. If Downly also runs on your computer, the link opens there instead. On Google Photos, the icon starts Google's own download and sends us nothing. The extension does not collect your browsing history."]),
             ("Feedback", ["If you use the contact form, your message and the email address you give are sent to our inbox by the mail service Resend. We use them only to answer you."]),
             ("Other websites", ["Photo previews load directly from the website you pasted, so that website can see your IP address."]),
         ],

@@ -7,14 +7,25 @@ const FEEDS = [
   [/(^|\.)tiktok\.com$/, /^\/@[\w.-]+\/video\/\d+/],
   [/(^|\.)facebook\.com$/, /^\/(?:reel\/\d+|[\w.]+\/videos\/(?:[\w.-]+\/)?\d+)/],
   [/(^|\.)bsky\.app$/, /^\/profile\/[^/]+\/post\/\w+/],
+  [/(^|\.)youtube\.com$/, /^\/(?:watch\?v=|shorts\/)[\w-]+/],
 ];
+// Photos there are private, so the Downly server cannot open them. Google's own download command can.
+const PHOTOS = location.origin === "https://photos.google.com" && window === top;
+const photoOpen = () => location.pathname.includes("/photo/");
+
+function savePhoto() {
+  if (!photoOpen()) return alert("Open one photo or video first, then click Downly again.");
+  document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "D", code: "KeyD", keyCode: 68, which: 68, shiftKey: true, bubbles: true, cancelable: true }));
+}
 
 function linkFor(video) {
   const post = FEEDS.find(([host]) => host.test(location.hostname))?.[1];
-  if (post) {
+  // A YouTube video page lists other videos, so only its own address is right.
+  const onVideoPage = /(^|\.)youtube\.com$/.test(location.hostname) && post.test(location.pathname + location.search);
+  if (post && !onVideoPage) {
     for (let node = video.parentElement; node && node.querySelectorAll("video").length === 1; node = node.parentElement) {
       for (const a of node.querySelectorAll("a[href]")) {
-        const path = a.origin === location.origin && a.pathname.match(post)?.[0];
+        const path = a.origin === location.origin && (a.pathname + a.search).match(post)?.[0];
         if (path) return location.origin + path;
       }
     }
@@ -52,24 +63,36 @@ function place(x, y) {
   if (!video) return hide();
   current = video;
   const box = video.getBoundingClientRect();
-  host.style.left = `${Math.max(box.left, 0) + 12}px`;
+  host.style.left = `${Math.min(box.right, document.documentElement.clientWidth) - 52}px`;
   host.style.top = `${Math.max(box.top, 0) + 12}px`;
   host.style.display = "block";
   if (!host.isConnected) document.documentElement.append(host);
 }
 
-let waiting = false;
-document.addEventListener("pointermove", ({ clientX, clientY }) => {
-  if (waiting) return;
-  waiting = true;
-  requestAnimationFrame(() => { waiting = false; place(clientX, clientY); });
-}, { passive: true, capture: true });
-document.addEventListener("scroll", hide, { passive: true, capture: true });
-document.documentElement.addEventListener("pointerleave", hide);
+if (PHOTOS) {
+  // Videos there play inside a frame that hides the pointer from this page, so the button stays visible.
+  Object.assign(host.style, { top: "72px", right: "24px" });
+  document.documentElement.append(host);
+  const update = () => { host.style.display = photoOpen() ? "block" : "none"; };
+  navigation.addEventListener("currententrychange", update);
+  update();
+  chrome.runtime.onMessage.addListener(() => savePhoto());
+} else {
+  let waiting = false;
+  document.addEventListener("pointermove", ({ clientX, clientY }) => {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => { waiting = false; place(clientX, clientY); });
+  }, { passive: true, capture: true });
+  document.addEventListener("scroll", hide, { passive: true, capture: true });
+  document.documentElement.addEventListener("pointerleave", hide);
+}
 
 // The page behind must not react to a click on the button, such as by pausing the video.
 for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) host.addEventListener(type, (event) => event.stopPropagation());
 button.addEventListener("click", (event) => {
   // A page cannot press the button by itself.
-  if (event.isTrusted && current) chrome.runtime.sendMessage({ link: linkFor(current) });
+  if (!event.isTrusted) return;
+  if (PHOTOS) savePhoto();
+  else if (current) chrome.runtime.sendMessage({ link: linkFor(current) });
 });

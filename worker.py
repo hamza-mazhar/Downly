@@ -311,6 +311,9 @@ def single_video(info):
         raise UserError("This stream is still live. Try again after it ends.")
     if (info.get("duration") or 0) > MAX_SECONDS:
         raise UserError(f"This video is longer than our limit of {MAX_SECONDS // 60} minutes.")
+    # Some sites list a playlist file as a plain download. Saving it gives a small text file, not a video.
+    if info.get("formats"):
+        info["formats"] = [f for f in info["formats"] if f.get("ext") not in ("mpd", "m3u8", "ism", "f4m")]
     return info
 
 
