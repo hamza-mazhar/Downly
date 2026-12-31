@@ -39,7 +39,7 @@ def wait(client, key):
     raise AssertionError(job)
 
 
-PATHS = ["/", *(f"/{s}" for s in site.TOOLS), *(f"/{s}" for s in site.LEGAL)]
+PATHS = ["/", *(f"/{s}" for s in site.TOOLS), *(f"/{s}" for s in site.GUIDES), *(f"/{s}" for s in site.LEGAL)]
 
 
 def test_every_page_has_its_own_search_text(client):

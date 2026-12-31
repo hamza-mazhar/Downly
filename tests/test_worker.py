@@ -132,6 +132,14 @@ def test_unsupported_videos_are_explained(info, words):
         worker.single_video(info)
 
 
+def test_a_page_about_one_photo_gives_that_photo(monkeypatch):
+    original = "https://upload.wikimedia.org/a/The%20Earth.jpg"
+    monkeypatch.setattr(worker, "is_known_site", lambda url: True)
+    monkeypatch.setattr(worker, "extract", lambda url: worker.single_video({"ext": "jpg", "url": original}))
+    monkeypatch.setattr(worker, "measure", lambda url, referer=None: {"url": url})
+    assert worker.probe({"url": "https://a.com"}, None) == {"title": "The Earth.jpg", "video": None, "images": [{"url": original}]}
+
+
 def test_playlist_files_are_not_offered_as_videos():
     video, stream = {"ext": "webm", "protocol": "https"}, {"ext": "mp4", "protocol": "m3u8_native"}
     assert worker.single_video({"formats": [video, {"ext": "mpd", "protocol": "https"}, {"ext": "m3u8", "protocol": "m3u8"}, stream]})["formats"] == [video, stream]

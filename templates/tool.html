@@ -18,7 +18,10 @@
 </section>
 <section class="plain"><div class="wrap"><h2>How it works</h2>{% include "steps.html" %}</div></section>
 <section class="band"><div class="wrap split"><h2>{{ tool.about[0] }}</h2><div class="prose">{% for p in tool.about[1] %}<p>{{ p }}</p>{% endfor %}</div></div></section>
-<section class="plain"><div class="wrap split"><h2>Questions and answers</h2>{% with faq = tool.faq %}{% include "faq.html" %}{% endwith %}</div></section>
+{% for heading, paragraphs in tool.more or [] %}<section class="plain{% if not loop.first %} follow{% endif %}"><div class="wrap split"><h2>{{ heading }}</h2><div class="prose">{% for p in paragraphs %}<p>{{ p }}</p>{% endfor %}</div></div></section>
+{% endfor %}<section class="plain{% if tool.more %} follow{% endif %}"><div class="wrap split"><h2>Questions and answers</h2>{% with faq = tool.faq %}{% include "faq.html" %}{% endwith %}</div></section>
 <section class="plain follow"><div class="wrap"><h2>Other tools</h2>
   <div class="links">{% for slug, t in tools.items() if path != "/" ~ slug %}<a href="/{{ slug }}">{{ icon(t.icon) }}{{ t.name }}</a>{% endfor %}</div></div></section>
+<section class="plain follow"><div class="wrap"><h2>Works well with</h2>
+  <div class="links">{% for slug, t in guides.items() if path != "/" ~ slug %}<a href="/{{ slug }}">{{ icon(t.icon) }}{{ t.nav }}</a>{% endfor %}</div></div></section>
 {% endblock %}

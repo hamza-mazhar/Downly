@@ -46,5 +46,7 @@
   </div>
 </section>
 <section class="plain"><div class="wrap"><h2>How to download</h2>{% include "steps.html" %}</div></section>
+<section class="plain follow"><div class="wrap"><h2>Works well with</h2>
+  <div class="links">{% for slug, t in guides.items() %}<a href="/{{ slug }}">{{ icon(t.icon) }}{{ t.nav }}</a>{% endfor %}</div></div></section>
 <section class="plain follow"><div class="wrap split"><h2>Questions and answers</h2>{% include "faq.html" %}</div></section>
 {% endblock %}

@@ -33,12 +33,17 @@ MAX_IMAGE_BYTES = 300 * MB
 MIN_IMAGE_SIDE = 200
 PREVIEW_WIDTH = 480
 IMAGE_EXT = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp", "GIF": "gif", "AVIF": "avif"}
+PHOTO_EXT = {*IMAGE_EXT.values(), "jpeg", "svg", "tif", "tiff"}
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
 TLS = ssl.create_default_context(cafile=certifi.where())
 
 
 class UserError(Exception):
     """A failure whose message is safe and useful to show to the visitor."""
+
+
+class PhotoPage(Exception):
+    """The link is a page about one photo. Carries the address of the original."""
 
 
 # --- network guard -------------------------------------------------------------------------
@@ -82,7 +87,9 @@ def install_network_guard():
 def fetch(url, referer=None):
     if urlsplit(url).scheme not in ("http", "https"):
         raise UserError("Only http and https links work.")
-    headers = {"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en"}
+    # Wikimedia refuses tools that pretend to be a browser, and asks them to say who they are.
+    wikimedia = re.search(r"(^|\.)wiki(media|pedia)\.org$", urlsplit(url).hostname or "")
+    headers = {"User-Agent": "Downly/1.0 (https://github.com/hamza-mazhar/Downly)" if wikimedia else UA, "Accept": "*/*", "Accept-Language": "en"}
     if referer:
         headers["Referer"] = referer
     request = urllib.request.Request(urllib.parse.quote(url, safe="%/:=&?~#+!$,;'@()*[]|"), headers=headers)
@@ -307,6 +314,8 @@ def single_video(info):
         if not entries:
             raise UserError("We found no video on this page.")
         info = entries[0]
+    if (info.get("ext") or "").lower() in PHOTO_EXT:
+        raise PhotoPage(info.get("url") or "")
     if info.get("is_live") or info.get("live_status") == "is_upcoming":
         raise UserError("This stream is still live. Try again after it ends.")
     if (info.get("duration") or 0) > MAX_SECONDS:
@@ -385,6 +394,9 @@ def probe(task, _emit):
             video = extract(url)
         except UserError:
             raise
+        except PhotoPage as photo:
+            if image := measure(str(photo), url):
+                return {"title": unquote(Path(urlsplit(str(photo)).path).name), "video": None, "images": [image]}
         except Exception as error:
             print(repr(error), file=sys.stderr)
             video_error = error

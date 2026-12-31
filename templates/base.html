@@ -48,6 +48,7 @@
     <div class="foot-cols">
       <div class="foot-brand"><strong>{{ site }}</strong><p>Save videos and photos in the best quality the source has.</p></div>
       <nav aria-label="Tools"><h2>Tools</h2>{% for slug, t in tools.items() %}<a href="/{{ slug }}">{{ t.name }}</a>{% endfor %}</nav>
+      <nav aria-label="Works well with"><h2>Works well with</h2>{% for slug, t in guides.items() %}<a href="/{{ slug }}">{{ t.nav }}</a>{% endfor %}</nav>
       <nav aria-label="About"><h2>About</h2><a href="/copyright">Copyright claims</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/contact">Contact</a></nav>
     </div>
   </div>

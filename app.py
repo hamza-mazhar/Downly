@@ -25,7 +25,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator, model_validator
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from content import FAQ, LEGAL, TOOLS
+from content import FAQ, GUIDES, LEGAL, TOOLS
 
 ROOT = Path(__file__).parent
 SITE_NAME = "Downly"
@@ -237,7 +237,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 templates = Jinja2Templates(ROOT / "templates")
 # A new version number on every start, so browsers never keep an old stylesheet.
-templates.env.globals.update(site=SITE_NAME, base_url=BASE_URL, tools=TOOLS, version=int(time.time()), max_mb=MAX_FILE_MB)
+templates.env.globals.update(site=SITE_NAME, base_url=BASE_URL, tools=TOOLS, guides=GUIDES, version=int(time.time()), max_mb=MAX_FILE_MB)
 
 CSP = ("default-src 'self'; img-src 'self' data: https: http:; object-src 'none'; base-uri 'none'; "
        "form-action 'self'; frame-ancestors 'none'")
@@ -363,7 +363,7 @@ async def google_verification():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    paths = ["/"] + [f"/{slug}" for slug in (*TOOLS, *LEGAL)]
+    paths = ["/"] + [f"/{slug}" for slug in (*TOOLS, *GUIDES, *LEGAL)]
     urls = "".join(f"<url><loc>{BASE_URL}{path}</loc></url>" for path in paths)
     return Response(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
                     media_type="application/xml")
@@ -377,8 +377,8 @@ async def healthz():
 
 @app.get("/{slug}", response_class=HTMLResponse)
 async def page(slug: str, request: Request):
-    if slug in TOOLS:
-        return templates.TemplateResponse(request, "tool.html", {"path": f"/{slug}", "tool": TOOLS[slug]})
+    if tool := TOOLS.get(slug) or GUIDES.get(slug):
+        return templates.TemplateResponse(request, "tool.html", {"path": f"/{slug}", "tool": tool})
     if slug in LEGAL:
         return templates.TemplateResponse(request, "legal.html", {"path": f"/{slug}", "page": LEGAL[slug], "slug": slug})
     raise HTTPException(404, "Page not found")
