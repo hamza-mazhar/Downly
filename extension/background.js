@@ -17,9 +17,11 @@ async function open(link, tab) {
   chrome.tabs.create({ url: ok ? `${base}#download=${encodeURIComponent(link)}` : base, index: tab.index + 1 });
 }
 
-chrome.action.onClicked.addListener((tab) => {
+function openPage(tab) {
   if (!tab.url?.startsWith("https://photos.google.com/")) return open(tab.url ?? "", tab);
   // No answer means the page was open before the extension was installed or updated.
   chrome.tabs.sendMessage(tab.id, "save", { frameId: 0 }).catch(() => chrome.tabs.reload(tab.id));
-});
-chrome.runtime.onMessage.addListener((message, sender) => { open(message.link, sender.tab); });
+}
+
+// The popup sends the tab it was opened on. The icon on a video sends a link.
+chrome.runtime.onMessage.addListener((message, sender) => { message.tab ? openPage(message.tab) : open(message.link, sender.tab); });

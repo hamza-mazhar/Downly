@@ -33,6 +33,7 @@ function linkFor(video) {
   return location.href;
 }
 
+let on = false;
 let current = null;
 const host = document.createElement("div");
 const button = document.createElement("button");
@@ -56,6 +57,7 @@ function hide() {
 }
 
 function place(x, y) {
+  if (!on) return;
   const video = [...document.querySelectorAll("video")].findLast((v) => {
     const box = v.getBoundingClientRect();
     return box.width >= 200 && box.height >= 110 && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
@@ -69,13 +71,13 @@ function place(x, y) {
   if (!host.isConnected) document.documentElement.append(host);
 }
 
+const showOnPhotos = () => { host.style.display = on && photoOpen() ? "block" : "none"; };
+
 if (PHOTOS) {
   // Videos there play inside a frame that hides the pointer from this page, so the button stays visible.
   Object.assign(host.style, { top: "72px", right: "24px" });
   document.documentElement.append(host);
-  const update = () => { host.style.display = photoOpen() ? "block" : "none"; };
-  navigation.addEventListener("currententrychange", update);
-  update();
+  navigation.addEventListener("currententrychange", showOnPhotos);
   chrome.runtime.onMessage.addListener(() => savePhoto());
 } else {
   let waiting = false;
@@ -96,3 +98,11 @@ button.addEventListener("click", (event) => {
   if (PHOTOS) savePhoto();
   else if (current) chrome.runtime.sendMessage({ link: linkFor(current) });
 });
+
+// The switch in the popup works at once in every open tab.
+function setOn(value) {
+  on = value !== false;
+  PHOTOS ? showOnPhotos() : hide();
+}
+chrome.storage.local.get("on").then((saved) => setOn(saved.on));
+chrome.storage.onChanged.addListener((changes) => { if (changes.on) setOn(changes.on.newValue); });

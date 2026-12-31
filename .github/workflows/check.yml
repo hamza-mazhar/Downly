@@ -1,4 +1,4 @@
-name: check
+name: Test and deploy
 on: [push, pull_request]
 permissions:
   contents: read
@@ -6,20 +6,43 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
       - run: pipx install uv
       - run: uv run pytest -q
+      - name: The store version of the extension still builds
+        run: python3 store/build.py
   docker:
     runs-on: ubuntu-latest
     env:
       DOMAIN: localhost
     steps:
-      - uses: actions/checkout@v4
-      - run: docker compose up -d --build
+      - uses: actions/checkout@v5
+      # The second try is for the times when another program on GitHub's machine still holds port 443.
+      - run: docker compose up -d --build || { sleep 15; docker compose up -d; }
       - name: The site answers over HTTPS through Caddy
         run: curl --fail --insecure --retry 20 --retry-delay 2 --retry-all-errors https://localhost/healthz
       - name: ffmpeg and Deno are in the image
         run: docker compose exec -T app sh -c "ffmpeg -version | head -1 && deno --version | head -1"
       - if: failure()
         run: docker compose logs
+  deploy:
+    needs: [tests, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: deploy
+    environment:
+      name: production
+      url: https://downly-eqvx.onrender.com
+    steps:
+      - name: Ask Render to deploy this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Add the secret RENDER_DEPLOY_HOOK. The README explains how."; exit 1; fi
+          curl --fail --silent --show-error --output /dev/null --request POST "$HOOK&ref=$GITHUB_SHA"
+      - name: Wait until the live site runs this commit
+        run: |
+          until curl --silent --max-time 60 https://downly-eqvx.onrender.com/healthz | grep -q "$GITHUB_SHA"; do sleep 10; done
+          echo "Live: $GITHUB_SHA"

@@ -371,7 +371,8 @@ async def sitemap():
 
 @app.get("/healthz", response_class=PlainTextResponse)
 async def healthz():
-    return "ok"
+    # The deploy workflow waits until its own commit answers here.
+    return f"ok {os.environ.get('RENDER_GIT_COMMIT', '')}".strip()
 
 
 @app.get("/{slug}", response_class=HTMLResponse)

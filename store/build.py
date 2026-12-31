@@ -43,6 +43,8 @@ with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
     archive.writestr("manifest.json", json.dumps(manifest, indent=2))
     archive.writestr("background.js", background)
     archive.writestr("content.js", content)
+    for name in ("popup.html", "popup.js"):
+        archive.write(SOURCE / name, name)
     for icon in sorted((SOURCE / "icons").iterdir()):
         archive.write(icon, f"icons/{icon.name}")
 print(target, manifest["version"])

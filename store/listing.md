@@ -14,9 +14,10 @@ Upload `store/downly-store.zip` (make it with `python3 store/build.py`). Copy th
 >
 > HOW IT WORKS
 > - On a page with a video: point at the video and click the icon.
-> - On a page with photos: click Downly in the toolbar, then choose the photos to save.
+> - On a page with photos: click Downly in the toolbar, then Download from this page, and choose the photos to save.
 > - On Google Photos: open your own photo or video and click the icon. The original file saves directly to your computer.
-> - Shortcut: Alt+Shift+D.
+> - Turn the icon off or on at any time with the switch in the Downly menu.
+> - Shortcut for the menu: Alt+Shift+D.
 >
 > PRIVACY
 > Nothing is sent until you click. A click sends only the link of that page or video to the Downly website. No tracking, no ads and no browsing history.
@@ -40,7 +41,9 @@ Upload `store/downly-store.zip` (make it with `python3 store/build.py`). Copy th
 
 **Single purpose:** Save the video or photo the user is looking at, by opening its link on the Downly website or, on Google Photos, by starting the site's own download.
 
-**activeTab:** Reads the address of the current tab when the user clicks the toolbar button, so that this address can be opened on the Downly website.
+**activeTab:** Reads the address of the current tab when the user opens the Downly menu, so that this address can be opened on the Downly website.
+
+**storage:** Remembers whether the user turned the icon on or off. Nothing else is stored.
 
 **Host access (content script on all websites):** Videos can be on any website. The script finds the video under the pointer and shows a button on it. It reads the link only after the user clicks the button, and it collects nothing in the background.
 

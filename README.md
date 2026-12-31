@@ -56,7 +56,7 @@ Point at a video on any website and click the small Downly icon. The video's lin
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Click **Load unpacked** and choose the `extension` folder.
 
-The toolbar button and `Alt+Shift+D` send the current page, for sites where the icon does not appear.
+Click Downly in the Chrome toolbar, or press `Alt+Shift+D`, to open its menu. The switch turns the icon off or on in every tab. **Download from this page** sends the current page, for sites where the icon does not appear.
 
 - It reads no pages in the background and sends nothing until you click. A click sends only the link.
 - If Downly runs on your computer, the extension uses that copy for every site. On a Mac, double-click `start.command` to start it. Otherwise it uses the live site.
@@ -98,6 +98,15 @@ The same script works on any Ubuntu server.
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/hamza-mazhar/Downly)
 
 Files are limited to 200 MB there.
+
+### Automatic deploys
+
+Every push to `main` runs the tests and builds the Docker image on GitHub. If both pass, GitHub asks Render to deploy that commit and waits until the live site runs it. Set it up once:
+
+1. In Render, open the service, then **Settings**, and copy the **Deploy Hook** address. Treat it like a password.
+2. On GitHub, open **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Name it `RENDER_DEPLOY_HOOK` and paste the address.
+
+The **Actions** tab shows each run. **Deployments** on the repository's front page shows what is live. For your own copy, change the site address in `.github/workflows/check.yml`.
 
 ### Feedback form
 
