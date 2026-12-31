@@ -36,13 +36,15 @@ jobs:
       name: production
       url: https://downly-eqvx.onrender.com
     steps:
-      - name: Ask Render to deploy the newest commit
+      - name: Ask Render to deploy this commit
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
-          if [ -z "$HOOK" ]; then echo "::error::Add the secret RENDER_DEPLOY_HOOK. The README explains how."; exit 1; fi
-          curl --fail-with-body --silent --show-error --request POST "$HOOK"
-      # shortcut: Render takes the newest commit, so two pushes within a minute can make the older run time out here.
+          case "$HOOK" in
+            "https://api.render.com/deploy/"*"?key="*) ;;
+            *) echo "::error::The secret RENDER_DEPLOY_HOOK is missing or is not a Render deploy hook address. The README explains how to set it."; exit 1 ;;
+          esac
+          curl --fail --silent --show-error --output /dev/null --request POST "$HOOK&ref=$GITHUB_SHA"
       - name: Wait until the live site runs this commit
         run: |
           until curl --silent --max-time 60 https://downly-eqvx.onrender.com/healthz | grep -q "$GITHUB_SHA"; do sleep 10; done
