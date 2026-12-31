@@ -101,7 +101,7 @@ Files are limited to 200 MB there.
 
 ### Automatic deploys
 
-Every push to `main` runs the tests and builds the Docker image on GitHub. If both pass, GitHub asks Render to deploy that commit and waits until the live site runs it. Set it up once:
+Every push to `main` runs the tests and builds the Docker image on GitHub. If both pass, GitHub asks Render to deploy the newest commit and waits until the live site runs it. Set it up once:
 
 1. In Render, open the service, then **Settings**, and copy the **Deploy Hook** address. Treat it like a password.
 2. On GitHub, open **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Name it `RENDER_DEPLOY_HOOK` and paste the address.
